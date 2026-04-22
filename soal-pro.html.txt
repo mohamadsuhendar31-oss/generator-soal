@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Generator Soal PRO</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #eef2f3;
+    padding: 20px;
+}
+.container {
+    max-width: 700px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+}
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 8px;
+}
+button {
+    padding: 10px;
+    margin-top: 5px;
+    border: none;
+    border-radius: 8px;
+    width: 100%;
+    cursor: pointer;
+}
+.generate { background: orange; }
+.print { background: green; color:white; }
+.download { background: blue; color:white; }
+
+.hasil {
+    margin-top: 20px;
+    padding: 15px;
+    background: #fff8dc;
+    border-radius: 10px;
+}
+.logo {
+    max-width: 80px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>📘 Generator Soal PRO</h2>
+
+<input type="file" id="logo">
+
+<input type="text" id="sekolah" placeholder="Nama Sekolah">
+<input type="text" id="guru" placeholder="Nama Guru">
+<input type="text" id="mapel" placeholder="Mata Pelajaran">
+<input type="text" id="tahun" placeholder="Tahun Ajaran">
+
+<select id="jenis">
+<option value="mtk">Matematika</option>
+<option value="indo">Bahasa Indonesia</option>
+</select>
+
+<input type="number" id="jumlah" value="5">
+
+<button class="generate" onclick="generate()">Generate Soal</button>
+<button class="print" onclick="window.print()">Print / PDF</button>
+<button class="download" onclick="downloadWord()">Download Word</button>
+
+<div class="hasil" id="output"></div>
+
+</div>
+
+<script>
+let kunci = [];
+let logoURL = "";
+
+document.getElementById("logo").addEventListener("change", function(e){
+    let reader = new FileReader();
+    reader.onload = function(){
+        logoURL = reader.result;
+    }
+    reader.readAsDataURL(e.target.files[0]);
+});
+
+function generate() {
+
+    kunci = [];
+    let jumlah = document.getElementById("jumlah").value;
+    let jenis = document.getElementById("jenis").value;
+
+    let sekolah = document.getElementById("sekolah").value;
+    let guru = document.getElementById("guru").value;
+    let mapel = document.getElementById("mapel").value;
+    let tahun = document.getElementById("tahun").value;
+
+    let html = `
+    <div style="text-align:center">
+    ${logoURL ? `<img src="${logoURL}" class="logo"><br>` : ""}
+    <h3>${sekolah}</h3>
+    <p>${mapel} - ${tahun}</p>
+    <p>Guru: ${guru}</p>
+    </div>
+    <hr>
+    `;
+
+    for (let i = 1; i <= jumlah; i++) {
+
+        if (jenis == "mtk") {
+            let a = Math.floor(Math.random()*20);
+            let b = Math.floor(Math.random()*20);
+            let benar = a + b;
+
+            let opsi = [benar, benar+1, benar-1, benar+2];
+            opsi.sort(()=>Math.random()-0.5);
+
+            let huruf = ["A","B","C","D"];
+            let jawaban = huruf[opsi.indexOf(benar)];
+            kunci.push(jawaban);
+
+            html += `<p>${i}. ${a} + ${b} = ...<br>`;
+            opsi.forEach((o,j)=>{
+                html += `${huruf[j]}. ${o}<br>`;
+            });
+            html += `</p>`;
+        }
+
+        if (jenis == "indo") {
+            let benar = "Aktivitas";
+            let opsi = ["Aktifitas","Aktivitas","Aktifitasan","Aktipitas"];
+            opsi.sort(()=>Math.random()-0.5);
+
+            let huruf = ["A","B","C","D"];
+            let jawaban = huruf[opsi.indexOf(benar)];
+            kunci.push(jawaban);
+
+            html += `<p>${i}. Pilih kata baku:<br>`;
+            opsi.forEach((o,j)=>{
+                html += `${huruf[j]}. ${o}<br>`;
+            });
+            html += `</p>`;
+        }
+    }
+
+    html += "<hr><b>Kunci Jawaban:</b><br>" + kunci.join(", ");
+
+    document.getElementById("output").innerHTML = html;
+}
+
+function downloadWord() {
+    let isi = document.getElementById("output").innerHTML;
+    let blob = new Blob(['<html><body>'+isi+'</body></html>'], {type: 'application/msword'});
+    let url = URL.createObjectURL(blob);
+
+    let a = document.createElement("a");
+    a.href = url;
+    a.download = "soal.doc";
+    a.click();
+}
+</script>
+
+</body>
+</html>
